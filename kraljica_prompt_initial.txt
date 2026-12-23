@@ -1,0 +1,34 @@
+Build the UI shell for a native Rust desktop app (a LosslessCut-style video chapter trimmer). Do NOT implement any video loading, FFmpeg, playback, scrubbing logic, or chapter logic yet — this milestone is layout and state only.
+
+Tech constraints:
+- Native Rust GUI only. No Electron, no WebView, no browser, no HTML/CSS/JS. Prefer egui/eframe (or iced if you have a strong reason) — pick one and stick to it.
+- Keep it fast and lightweight: no web runtime, no node, no external asset pipeline.
+- Windows is the primary target (I'm on Windows), but don't hardcode anything Windows-only in the UI layer.
+
+Window:
+- Standard OS title bar with minimize/maximize/close (default native decorations, don't draw custom ones).
+
+Two states:
+
+1) Empty state (no video loaded):
+- The entire window shows one centered drop zone with the text: "Click here to load a video file, or drag one here"
+- Clicking it and dragging a file over it should both be visually reactive (hover highlight), but the actual file-open/drop handling can be a stub that just toggles a fake "loaded" flag for preview purposes. Do not parse or decode the file.
+
+2) Loaded state (matches this layout):
+- Top-left, large: a "Video" panel — a plain dark placeholder rectangle, no video rendering.
+- Right side, narrower column: a "Chapters" panel — empty list placeholder for now.
+- Below the Video panel (spanning the video width, not the chapters column): a horizontal "Scrub" bar — a track with a draggable playhead handle. The handle can move visually, but it does nothing yet.
+- Directly under the scrub bar, a row of three buttons: "Start Chapter", "End Chapter", and a play/pause/stop control (you can render it as one toggle button or three small buttons — your call, keep it clean).
+- Chapters panel stays visible in loaded state even though it's empty.
+
+Layout notes:
+- Video panel takes the majority of the width; chapters column ~25–30%.
+- Scrub bar and button row sit under the video panel only, aligned to its edges.
+- Resizable window; panels should scale sensibly. Use a splitter or fixed ratio, your choice.
+- Dark theme, minimal, no decorative chrome.
+
+Deliverable:
+- A runnable `cargo run` project with the two states wired to a single in-memory bool so I can flip between them (e.g. a temporary debug key or the stub click/drop).
+- Clean module separation: `ui/empty.rs`, `ui/loaded.rs` (or equivalent) so real logic slots in later.
+- No FFmpeg crates, no media crates, no file dialogs yet.
+- Tell me which GUI crate you chose and why, and list the files you created.
