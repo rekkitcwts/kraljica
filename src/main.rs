@@ -1,6 +1,8 @@
 mod app;
 mod chapters;
+mod export;
 mod media;
+mod project;
 mod ui;
 
 use eframe::egui;

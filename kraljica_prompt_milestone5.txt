@@ -1,0 +1,49 @@
+Milestone 5: export. Build on the existing project — do not rewrite the layout, the loading/validation path, the playback engine, or the chapter model. Only add what is listed below.
+
+Scope — implement ONLY:
+
+1. Export button opens a two-step wizard (a modal dialog):
+   - Step 1: choose one of two options:
+     - Option A — "Export marked segments as separate clips": each chapter becomes its own output file.
+     - Option B — "Export and merge into one file with chapters": all chapters are exported, concatenated into a single output file, and each chapter becomes a chapter marker in that file. The first segment starts at 00:00, and each marker is placed at the start of its segment.
+   - Step 2: confirm and start. Show a short summary of what will be written (mode, number of chapters, output location) before the user confirms.
+   - Cancel/back at any step aborts before any file is written.
+   - If there are no chapters, Export must refuse to start and show a short message instead of opening an empty export.
+
+2. Export engine (FFmpeg):
+   - Use FFmpeg for all cutting and merging. Do not re-encode unless the container/streams require it — prefer stream copy so it stays lossless like LosslessCut.
+   - Output format: same container/format as the original file, EXCEPT when the original format cannot carry chapter markers — in that case output MP4 by default. (Option A clips have no chapter markers, so they keep the original format.)
+   - Multiple audio tracks: keep ALL audio tracks by default, including which track is flagged as default.
+   - Embedded subtitles: keep ALL subtitle tracks by default, including which subtitle language/track is flagged as default.
+   - Option B must write real chapter markers into the output file (title = chapter name, start = segment start), so a player shows them as chapters.
+   - Output files go in the SAME folder as the original file. Do not prompt for a destination folder.
+   - File naming: derive from the original filename plus the chapter index/name, and never overwrite an existing file silently — if a name collides, append a numeric suffix.
+
+3. Progress and errors:
+   - Show a non-blocking progress bar while exporting (same non-blocking style as the existing error messages). The UI must stay responsive.
+   - Exporting cannot be cancelled — no cancel button, and closing the app mid-export is the only way to stop it.
+   - On FFmpeg failure, show a non-blocking error naming the reason; do not panic, do not leave a half-written file presented as success.
+   - Playback/scrubbing may remain usable or be locked during export — your call, but do not block the UI thread.
+
+4. .kraljica project file:
+   - After a successful export, write a project file with the .kraljica extension in the same folder as the original, capturing the chapter markers of the original (names, start/end frames, and enough info to restore them).
+   - .kraljica is a program-private format — define it yourself (JSON is fine) and document the schema in the code.
+   - A .kraljica file can be dragged and dropped onto the window and loaded just like a video: it restores the chapter list for the associated video. If the associated video is missing or invalid, show a non-blocking error and do not half-load.
+   - Opening a .kraljica must go through the same validation-style path as video loading (reject malformed files with a message, no panic).
+
+Explicitly OUT of scope — do not implement:
+- Any change to chapter marking, renaming, deleting, playback, seeking, timecode, or file validation beyond accepting .kraljica on drop.
+- Re-encoding options, quality settings, codec pickers, or bitrate controls.
+- Batch export of multiple files, export presets, or a queue.
+- Any change to the layout outside the Export wizard and progress bar.
+- Cloud/network anything.
+
+Constraints:
+- Still native Rust, no Electron/WebView/browser.
+- Keep module separation: put export logic in its own module (e.g. `export.rs`) and the project file format in its own (e.g. `project.rs`).
+- Handle errors as values, not panics. FFmpeg stderr must be captured and surfaced, not swallowed.
+- Windows is the primary target.
+
+Deliverable:
+- Working `cargo run`: mark chapters → Export → wizard → Option A produces separate clips, Option B produces one merged file with chapter markers → progress bar runs non-blocking → a .kraljica file appears next to the original → dragging that .kraljica back in restores the chapters.
+- Tell me which files you created or changed, the .kraljica schema, and exactly which FFmpeg commands are used for each option.

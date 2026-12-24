@@ -25,6 +25,7 @@ pub struct LoadedEvents {
     pub toggle_play_pause: bool,
     pub start_chapter: bool,
     pub end_chapter: bool,
+    pub export_clicked: bool,
     pub seek_click: Option<f32>,
     pub scrub_drag: Option<f32>,
     pub scrub_released: Option<f32>,
@@ -92,6 +93,7 @@ pub struct TimelineMeta {
     pub max_frame: u64,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn show(
     ui: &mut egui::Ui,
     state: &mut LoadedState,
@@ -99,7 +101,8 @@ pub fn show(
     timeline: TimelineMeta,
     is_playing: bool,
     timecode: &str,
-    error_message: Option<&str>,
+    export_progress: Option<(f32, &str)>,
+    status_message: Option<(&str, bool)>,
 ) -> LoadedEvents {
     let total = ui.available_rect_before_wrap();
     let total_width = total.width();
@@ -152,7 +155,8 @@ pub fn show(
     );
 
     // Left column: Video panel, timecode readout, Scrub bar, Control buttons.
-    let extra_error = if error_message.is_some() {
+    let show_status_row = export_progress.is_some() || status_message.is_some();
+    let extra_error = if show_status_row {
         ERROR_HEIGHT + 4.0
     } else {
         0.0
@@ -194,20 +198,39 @@ pub fn show(
         timeline.max_frame,
         &mut events,
     );
-    show_controls(ui, controls_rect, is_playing, &mut events);
+    show_controls(ui, controls_rect, is_playing, export_progress.is_some(), &mut events);
 
-    if let Some(error) = error_message {
-        let error_rect = Rect::from_min_size(
+    if show_status_row {
+        let status_rect = Rect::from_min_size(
             pos2(left_rect.min.x, controls_rect.max.y + 4.0),
             vec2(left_rect.width(), ERROR_HEIGHT),
         );
-        ui.painter().with_clip_rect(error_rect).text(
-            pos2(error_rect.min.x, error_rect.center().y),
-            Align2::LEFT_CENTER,
-            error,
-            FontId::proportional(12.5),
-            colors::TEXT_ERROR,
-        );
+        if let Some((fraction, label)) = export_progress {
+            let mut bar_ui = ui.new_child(
+                egui::UiBuilder::new()
+                    .max_rect(status_rect)
+                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+            );
+            bar_ui.add(
+                egui::ProgressBar::new(fraction)
+                    .desired_width(status_rect.width())
+                    .desired_height(ERROR_HEIGHT - 2.0)
+                    .text(label),
+            );
+        } else if let Some((msg, is_error)) = status_message {
+            let color = if is_error {
+                colors::TEXT_ERROR
+            } else {
+                colors::TEXT_PRIMARY
+            };
+            ui.painter().with_clip_rect(status_rect).text(
+                pos2(status_rect.min.x, status_rect.center().y),
+                Align2::LEFT_CENTER,
+                msg,
+                FontId::proportional(12.5),
+                color,
+            );
+        }
     }
 
     show_chapters_panel(ui, chapters_rect, chapters, timeline.fps_num, timeline.fps_den);
@@ -411,6 +434,7 @@ fn show_controls(
     ui: &mut egui::Ui,
     rect: Rect,
     is_playing: bool,
+    exporting: bool,
     events: &mut LoadedEvents,
 ) {
     let mut child = ui.new_child(
@@ -455,10 +479,13 @@ fn show_controls(
     }
 
     if child
-        .add_sized([62.0, btn_height], egui::Button::new("Export"))
+        .add_enabled(
+            !exporting,
+            egui::Button::new("Export").min_size(vec2(62.0, btn_height)),
+        )
         .clicked()
     {
-        // TODO: Implement chapter export in a future milestone.
+        events.export_clicked = true;
     }
 }
 

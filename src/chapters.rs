@@ -51,11 +51,36 @@ pub struct Chapter {
 }
 
 impl Chapter {
+    /// Constructs a chapter from persisted data, returning `None` if `start_frame >= end_frame`.
+    pub fn from_saved(start_frame: u64, end_frame: u64, custom_name: Option<String>) -> Option<Self> {
+        if end_frame <= start_frame {
+            return None;
+        }
+        let cleaned = custom_name.and_then(|s| {
+            let trimmed = s.trim();
+            if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed.to_string())
+            }
+        });
+        Some(Self {
+            start_frame,
+            end_frame,
+            custom_name: cleaned,
+        })
+    }
+
     /// Returns the custom name if set, otherwise `"Chapter X"` (1-based creation index).
     pub fn display_name(&self, one_based_index: usize) -> String {
         self.custom_name
             .clone()
             .unwrap_or_else(|| format!("Chapter {one_based_index}"))
+    }
+
+    /// Returns the explicit custom name, or `None` if using the default name.
+    pub fn custom_name(&self) -> Option<&str> {
+        self.custom_name.as_deref()
     }
 
     #[cfg(test)]
@@ -111,6 +136,12 @@ impl ChapterStore {
         self.editing_index = None;
         self.editing_buffer.clear();
         self.rename_needs_focus = false;
+    }
+
+    /// Replaces all chapters with validated chapters restored from a project file.
+    pub fn replace_all(&mut self, chapters: Vec<Chapter>) {
+        self.clear();
+        self.chapters = chapters;
     }
 
     /// Records or replaces the pending chapter start frame.
