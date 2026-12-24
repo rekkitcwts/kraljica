@@ -1,0 +1,36 @@
+Milestone 2: video loading. Build on the existing UI shell — do not rewrite the layout or the empty/loaded state machine, just extend it.
+
+Scope — implement ONLY:
+1. File loading via both paths:
+   - Clicking the empty-state drop zone opens a native OS file picker (use rfd, or the egui-file-dialog crate — native dialog, not a web one).
+   - Dragging a file onto the window loads it (accept the drop, ignore non-file drops).
+2. Validation before accepting a file:
+   - Reject anything that is not a real video file. Do not trust the extension alone.
+   - Verify by probing the file with FFmpeg/ffprobe (add the ffmpeg-sidecar or ffprobe crate, or shell out to ffprobe — your call, but it must actually probe the container/streams, not just check the extension).
+   - If the file is invalid, not a video, unreadable, or ffprobe fails: stay in the empty state and show a short non-blocking error message (e.g. a toast or a line of text under the drop zone) naming the reason. Do not crash, do not panic, do not leave a half-loaded state.
+3. First frame display:
+   - Once a file validates, extract the first frame and show it in the Video panel as a still image. That is the ONLY thing the Video panel shows for now.
+   - Use FFmpeg for the frame extraction. Keep the extracted frame in memory (or a temp file you clean up) — do not build a frame cache or a decode pipeline.
+4. New buttons in the existing button row (same row as Start Chapter / End Chapter / Play):
+   - "Open File" — opens the same native file picker, replaces the currently loaded video. Must go through the same validation path.
+   - "Export" — present and clickable, but does nothing. Wire it to a no-op handler with a clear TODO comment. Do not implement export, do not open a dialog, do not disable it.
+5. Loading a new file while one is already loaded:
+   - Replaces the current video and its first frame. Reset any placeholder state that belonged to the old file.
+
+Explicitly OUT of scope — do not implement:
+- Playback, pause, stop, seeking, scrubbing logic (the scrub handle stays visual-only).
+- Chapter start/end logic (buttons stay inert).
+- Export functionality.
+- Any frame caching, timeline, or decode pipeline beyond grabbing the single first frame.
+- Any change to the Chapters panel.
+
+Constraints:
+- Still native Rust, no Electron/WebView/browser.
+- Keep the module separation from milestone 1; put loading/probing/extraction in its own module (e.g. `media/load.rs`) so playback can slot in later.
+- Handle errors as values, not panics. No `unwrap()` on user-supplied file paths or ffprobe output.
+- Windows is the primary target; make sure the file picker and drag-drop work there.
+
+Deliverable:
+- Working `cargo run`: empty state → pick or drop a valid video → first frame appears in the Video panel, Open File and Export buttons visible, Export is a no-op.
+- Dropping a non-video (e.g. a .txt or a renamed .mp4 that isn't really a video) is rejected with a visible message and the app stays in the empty state.
+- Tell me which crates you added, how validation works, and any file you created or changed.

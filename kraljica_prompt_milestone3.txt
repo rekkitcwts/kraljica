@@ -1,0 +1,48 @@
+Milestone 3: playback. Build on the existing project — do not rewrite the layout, the loading/validation path, or the empty/loaded state machine. Only add what is listed below.
+
+Scope — implement ONLY:
+
+1. Play / Pause as ONE button (replaces the current separate Play, Pause and Stop buttons):
+   - Default state shows "Play".
+   - While the video is playing, the same button shows "Pause".
+   - Clicking it toggles playback.
+   - Remove the separate Stop button entirely.
+   - Spacebar is the default keyboard shortcut for this same toggle. It must not fire while a text field has focus.
+
+2. Playback engine:
+   - Use FFmpeg for decoding/playback (keep the existing FFmpeg approach, don't introduce a second media stack).
+   - Video plays in the Video panel, replacing the still first frame.
+   - Audio plays in sync if the file has an audio stream; if it has none, play video only without erroring.
+   - Playback must keep the UI responsive — decode off the UI thread and hand frames to the render thread. Do not block the UI thread on FFmpeg.
+   - Reaching the end of the file stops playback and returns the button to "Play".
+   - Loading a new file via Open File or drag-drop stops any current playback and resets position to the start.
+
+3. Timecode readout:
+   - Show the current position above the scrub/seek bar, horizontally centered between the Video panel and the scrub bar.
+   - Format exactly: HH:MM:SS.ff — HH hours, MM minutes, SS seconds, ff frame number within the current second (zero-padded, two digits).
+   - ff must be the real frame index within that second, derived from the video's actual frame rate — not a percentage or a fake counter. This is critical: chapter marking will depend on it later.
+   - Updates live during playback and when seeking.
+
+4. Scrub / seek bar:
+   - The playhead now reflects real playback position and moves as the video plays.
+   - Pressing Left and Right arrow keys moves the playhead by one frame backward / forward, and the video display updates to that frame.
+   - The timecode readout updates to match.
+   - Mouse dragging on the bar seeks to that position (the bar was visual-only before; wire it to real seeking now).
+   - Seeking while playing keeps playing from the new position; seeking while paused stays paused on that frame.
+
+Explicitly OUT of scope — do not implement:
+- Chapter start/end logic (those buttons stay inert).
+- Export functionality (still a no-op).
+- Chapters panel changes.
+- Any change to file validation or the loading flow beyond stopping playback on new load.
+- Playback speed controls, volume controls, loop, fullscreen, or any other transport feature not listed above.
+
+Constraints:
+- Still native Rust, no Electron/WebView/browser.
+- Keep module separation: put the playback engine in its own module (e.g. `media/playback.rs`) separate from loading/probing.
+- Handle errors as values, not panics. A corrupt or unplayable stream must surface a message, not crash the app.
+- Windows is the primary target.
+
+Deliverable:
+- Working `cargo run`: load a video → Play button starts playback → button flips to Pause → spacebar toggles it → timecode counts up in HH:MM:SS.ff → Left/Right arrows step one frame → dragging the bar seeks → end of file returns to Play.
+- Tell me which crates you added, how the frame-accurate ff value is computed, and any file you created or changed.

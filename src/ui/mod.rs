@@ -21,6 +21,7 @@ pub mod colors {
 
     pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(220, 224, 232);
     pub const TEXT_MUTED: Color32 = Color32::from_rgb(128, 134, 148);
+    pub const TEXT_ERROR: Color32 = Color32::from_rgb(232, 118, 118);
     pub const ACCENT: Color32 = Color32::from_rgb(96, 148, 224);
     pub const PLAYHEAD: Color32 = Color32::from_rgb(232, 236, 244);
 }

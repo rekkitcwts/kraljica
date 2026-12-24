@@ -1,0 +1,57 @@
+Milestone 4: chapter marking. Build on the existing project — do not rewrite the layout, the loading/validation path, or the playback engine. Only add what is listed below.
+
+Scope — implement ONLY:
+
+1. Start Chapter / End Chapter buttons become functional:
+   - "Start Chapter" records the current playhead position (frame-accurate, using the same frame index the timecode readout uses) as a pending chapter start.
+   - "End Chapter" records the current playhead position as that pending chapter's end, and commits the chapter to the list.
+   - A chapter requires start < end. If End Chapter is pressed with no pending start, or with the playhead at or before the start: do not create a chapter, show a short non-blocking message, and keep the pending start as-is.
+   - Pressing Start Chapter while a pending start already exists replaces the pending start (no stacking of half-open chapters).
+   - Both buttons must work whether the video is playing or paused — the position captured is whatever the playhead is at that moment.
+
+2. Chapter data model:
+   - Each chapter stores: start frame, end frame, and a user-facing name.
+   - Default name is "Chapter X" where X is the chapter's 1-based index in creation order (Chapter 1, Chapter 2, ...). The number shown in the panel is that same index.
+   - Derived values (computed from the stored frames, not stored separately): duration as HH:MM:SS.ff, duration in milliseconds, and duration in frames.
+   - Frame-to-time conversion must use the video's real frame rate, same source as the timecode readout — no approximations.
+
+3. Timeline marking on the scrub/seek bar:
+   - Every committed chapter is drawn as a coloured region on the scrub bar spanning its start→end, visually matching the LosslessCut reference (distinct colour per chapter so adjacent chapters are distinguishable).
+   - The playhead renders on top of the regions and stays visible.
+   - The pending (started but not yet ended) chapter is shown distinctly — e.g. a marker at the start point — so the user can see where they set it.
+   - Dragging on the timeline moves the playhead only. It must never move, resize, or select a chapter.
+   - Chapters are not resizable by any means — no drag handles on the regions.
+
+4. Chapters panel (right side):
+   - Lists committed chapters in creation order, replacing the "No chapters yet" placeholder once at least one exists.
+   - Each chapter card shows, per the sketch:
+     - The index number in a boxed badge (top-left)
+     - The chapter name beside it
+     - Start and end timestamps as HH:MM:SS.ff — HH:MM:SS.ff
+     - "Duration: HH:MM:SS.ff"
+     - Duration in milliseconds and duration in frames (e.g. "1867368 ms, 56021 frames")
+     - A "..." button at the lower right of the card
+   - Clicking "..." opens a small menu with two options: "Rename" and "Delete".
+     - Rename: inline edit or small dialog to change the name; empty name reverts to the default "Chapter X".
+     - Delete: removes the chapter, its timeline region, and re-numbers the remaining chapters' default names and badges so they stay sequential (Chapter 1, 2, 3...). Custom names are kept as-is.
+   - The panel scrolls if chapters overflow.
+
+5. Loading a new video:
+   - Clears all chapters and any pending start. Chapters do not carry over between files.
+
+Explicitly OUT of scope — do not implement:
+- Export (Export button stays a no-op).
+- Any merging, splitting, or writing of output files.
+- Chapter reordering, multi-select, or bulk actions.
+- Any change to playback, seeking, timecode, or file validation.
+- Any change to the empty state or the Open File flow beyond clearing chapters on load.
+
+Constraints:
+- Still native Rust, no Electron/WebView/browser.
+- Keep module separation: put chapter state/model in its own module (e.g. `chapters.rs`) so export can consume it later.
+- Handle errors as values, not panics.
+- Windows is the primary target.
+
+Deliverable:
+- Working `cargo run`: load a video → seek → Start Chapter → seek → End Chapter → coloured region appears on the scrub bar and a card appears in the Chapters panel with correct start/end/duration in HH:MM:SS.ff, ms, and frames → "..." menu renames and deletes → dragging the timeline moves only the playhead.
+- Tell me which files you created or changed, and how the frame→ms and frame→duration conversions are computed.

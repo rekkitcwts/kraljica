@@ -1,4 +1,6 @@
 mod app;
+mod chapters;
+mod media;
 mod ui;
 
 use eframe::egui;
@@ -8,7 +10,7 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_title("Kraljica")
             .with_inner_size([1120.0, 680.0])
-            .with_min_inner_size([640.0, 400.0])
+            .with_min_inner_size([860.0, 440.0])
             .with_decorations(true),
         ..Default::default()
     };
