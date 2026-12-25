@@ -1,0 +1,31 @@
+Milestone 7: README. Build on the existing project — do not change any code, build config, or features. This milestone writes documentation only.
+
+Scope — implement ONLY:
+
+1. Create README.md in the project root covering:
+   - What Kraljica is: a native Rust desktop app for losslessly cutting and chapter-marking video, a lighter native alternative to LosslessCut (no Electron/WebView).
+   - Features, as they actually exist in the codebase right now:
+     - Load a video by clicking the drop zone or dragging a file in; invalid files are rejected with a message.
+     - Playback with a single Play/Pause button, spacebar toggle.
+     - Frame-accurate timecode readout (HH:MM:SS.ff).
+     - Scrub/seek bar: drag to seek, Left/Right arrow keys step one frame.
+     - Chapter marking: Start Chapter / End Chapter, coloured regions on the timeline, chapter cards in the right panel with start/end timestamps, duration in HH:MM:SS.ff, milliseconds and frames; rename and delete via the "..." menu.
+     - Export wizard with two modes: separate clips per chapter, or one merged file with chapter markers. Preserves the original container format (falls back to MP4 when the format cannot carry chapters), all audio tracks and all embedded subtitles including default-track flags.
+     - .kraljica project files: written after export, draggable back into the app to restore chapters.
+   - Requirements: FFmpeg (state exactly how the app expects it — bundled sidecar or on PATH, whichever the code actually does), and Rust toolchain to build.
+   - Build and run instructions: `cargo run`, `cargo build --release`, and where the exe lands.
+   - Usage: a short step-by-step of the typical workflow (load → mark chapters → export).
+   - Platform note: Windows is the primary target; macOS/Linux build support is present but untested.
+   - Version: 1.0.0.
+   - Do NOT invent features, keyboard shortcuts, flags, or config options that are not in the code. Read the source first and describe only what exists. If something is ambiguous, describe it conservatively.
+
+2. Keep it plain Markdown, no badges, no CI status, no screenshots unless an image already exists in the repo.
+
+Explicitly OUT of scope — do not implement:
+- Any code or build changes.
+- LICENSE, CONTRIBUTING, CHANGELOG, or other doc files.
+- Installer or packaging instructions beyond `cargo build --release`.
+
+Deliverable:
+- README.md in the project root, accurate to the current code.
+- Tell me which files you created and list anything in the code you found that didn't match the feature list above.

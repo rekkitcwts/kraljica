@@ -1,0 +1,37 @@
+Milestone 6: application icon and release build. Build on the existing project — do not touch any UI layout, playback, chapter, export, or project-file logic. This milestone is build configuration and packaging only.
+
+Scope — implement ONLY:
+
+1. Windows executable icon:
+   - Embed app.ico (already in the project root) as the icon of the built .exe, so Explorer, the taskbar, and the window title bar all show it.
+   - Use a build script (build.rs) with the winresource (or winres) crate to attach the icon at compile time. Do not require a manual step after cargo build.
+   - The icon must be present in both debug and release builds.
+
+2. Window icon at runtime:
+   - The running window must also display the icon (taskbar + title bar) on all platforms, not just the .exe resource. Load it from the embedded bytes so it works regardless of the working directory.
+   - On Windows this should match the .exe icon; on macOS/Linux it is the window/taskbar icon.
+
+3. macOS and Linux readiness (config only — do not build these here):
+   - Add the necessary Cargo metadata / cfg-gated build script logic so that when someone compiles on macOS or Linux, the icon is picked up correctly (e.g. .icns for macOS bundles, PNG for Linux desktop entries).
+   - If .icns or PNG variants of the icon do not exist in the repo, generate them from app.ico during the build (or document the exact command to produce them) — do not hardcode a path to a file that isn't there.
+   - Keep all platform-specific logic behind #[cfg(target_os = ...)] so a Windows build is unaffected.
+
+4. Release profile sanity:
+   - Ensure `cargo build --release` produces a working exe with the icon embedded.
+   - Do not add installers, MSI/NSIS packaging, CI workflows, or code signing. Not in scope.
+
+Explicitly OUT of scope — do not implement:
+- Any change to application behaviour, UI, or features.
+- Installers, auto-updaters, CI/CD pipelines, or release automation.
+- Code signing or notarization.
+- Version bumping beyond what is needed for the build to report 1.0.0 (set the crate version to 1.0.0 if it isn't already).
+
+Constraints:
+- Still native Rust, no Electron/WebView/browser.
+- Build script must not break the existing Windows build; guard platform-specific code with cfg attributes.
+- Handle a missing icon file gracefully (clear build error naming the expected path, not a silent skip).
+- Windows is the primary target; macOS/Linux must at least compile cleanly.
+
+Deliverable:
+- `cargo build --release` produces an exe whose icon is app.ico in Explorer and in the running window's title bar/taskbar.
+- Tell me which files you created or changed, which crates you added to [build-dependencies], and the exact commands to produce .icns/.png variants if they are not auto-generated.
